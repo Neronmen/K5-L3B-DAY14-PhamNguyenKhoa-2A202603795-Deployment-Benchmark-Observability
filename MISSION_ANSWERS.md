@@ -139,7 +139,14 @@ Pipeline Cloud Build có 4 bước theo thứ tự: chạy test (pytest) → bui
 ### Exercise 5.1: Health checks (`05-scaling-reliability/develop/`)
 - `GET /health` (liveness): app còn sống, trả `status: ok` và uptime.
 - `GET /ready` (readiness): app đã load xong và sẵn sàng nhận request. Đây là lúc mình kiểm tra `/ready` trước khi gửi traffic.
-- Kết quả đo: _(dán kết quả `Invoke-RestMethod` của `/health` và `/ready` vào đây; mục này chưa có số đo)_
+- Kết quả đo (chạy `python app.py` trong `05-scaling-reliability/develop/`, cổng 8000):
+
+```text
+GET /health -> {"status":"ok","uptime_seconds":6.7,"version":"1.0.0","environment":"development","checks":{"memory":{"status":"ok","used_percent":75.6}}}
+GET /ready  -> {"ready":true,"in_flight_requests":1}
+```
+
+`/ready` báo `in_flight_requests: 1` vì chính request `/ready` cũng được middleware đếm là đang xử lý.
 
 ### Exercise 5.2: Graceful shutdown
 - Middleware đếm số request đang xử lý (`_in_flight_requests`).
@@ -231,3 +238,4 @@ docker run --rm --network host -v /var/run/docker.sock:/var/run/docker.sock -v "
 - Dùng Claude Code để đọc repo, giải thích các anti-pattern ở Part 1 và soạn nháp bảng so sánh. Tôi tự chạy app và tự kiểm tra lại từng ý.
 - Part 2, 4, 5: Claude Code giải thích Dockerfile, compose, JWT, rate limit, stateless và hướng dẫn lệnh PowerShell; tôi tự chạy các lệnh và dán kết quả thật.
 - Part 6: Claude Code viết code cho các TODO (`main.py`, `auth.py`, `rate_limiter.py`, `cost_guard.py`, `config.py`, `redis_client.py`, Dockerfile, compose, `.dockerignore`, `.env.example`, `railway.toml`) và giải thích từng phần. Khi WSL Ubuntu bị lỗi, Claude Code dựng container Linux để chạy script chấm gốc, đạt PASS 12/12.
+- Part 7: Claude Code chạy load test, eval, thêm 2 entry vào `KNOWLEDGE_BASE` (JWT, HPA) để v2 đạt 100 %, chạy stack observability, sửa lỗi `PYTHONUSERBASE` trong `production/Dockerfile`, chạy Locust scale 1/3 và thí nghiệm A–E, chụp ảnh, rồi điền `BENCHMARK_REPORT.md`. Tôi kiểm tra lại số liệu trong báo cáo với file JSON/CSV.
