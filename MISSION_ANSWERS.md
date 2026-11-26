@@ -85,7 +85,28 @@ Nhận xét:
 
 ## Part 3: Cloud Deployment
 
-_(làm sau Part 6)_
+### Exercise 3.1: Deploy agent Part 6 lên Render (gói miễn phí)
+- URL: https://k5-day14-agent-szvy.onrender.com
+- Kết quả kiểm tra: `/health` → 200, `/ready` → 200, `/ask` không có key → 401, `/ask` có key → 200
+- Railway không dùng được vì trial đã hết hạn, nên deploy trên Render bằng Blueprint (`06-lab-complete/render.yaml`)
+- Chi tiết: xem [DEPLOYMENT.md](DEPLOYMENT.md)
+
+### So sánh `railway.toml` và `render.yaml`
+| Mục | `railway.toml` | `render.yaml` |
+|-----|----------------|---------------|
+| Cách build | `builder = "DOCKERFILE"` | `runtime: docker`, `dockerfilePath` |
+| Health check | `healthcheckPath = "/health"` | `healthCheckPath: /health` |
+| Redis | Phải tạo thủ công trên dashboard | Khai báo trong file (`keyvalue`), tự tạo khi apply |
+| Biến secret | Đặt tay trên dashboard | `generateValue: true`, Render tự sinh giá trị |
+| Liên kết service | Tham chiếu `${{Redis.REDIS_URL}}` | `fromService` trỏ tới service `agent-redis` |
+| Đường dẫn | File ở gốc project | Đường dẫn tính từ gốc repo, nên phải ghi `06-lab-complete/...` |
+
+Nhận xét: `render.yaml` mô tả toàn bộ hạ tầng trong một file (web + Redis + biến), nên dễ tái tạo hơn. `railway.toml` ngắn hơn nhưng Redis và biến phải cấu hình tay.
+
+### Exercise 3.3: Pipeline Cloud Run (đọc `cloudbuild.yaml` và `service.yaml`, không deploy)
+Pipeline Cloud Build có 4 bước theo thứ tự: chạy test (pytest) → build Docker image và gắn tag theo commit → push image lên registry → deploy lên Cloud Run ở region `asia-southeast1`. Cloud Run giữ tối thiểu 1 instance để tránh cold start và tối đa 10 instance, mỗi instance nhận tối đa 80 request đồng thời. Secret như `OPENAI_API_KEY` và `AGENT_API_KEY` được lấy từ Secret Manager, không ghi trong file cấu hình. `service.yaml` dùng `/health` cho liveness probe và `/ready` cho startup probe.
+
+**Ghi chú AI (Part 3):** Claude Code hướng dẫn các bước deploy lên Railway và Render, viết `render.yaml`, và giải thích so sánh hai file cấu hình. Tôi tự chạy lệnh và tự kiểm tra URL.
 
 ## Part 4: API Security
 
